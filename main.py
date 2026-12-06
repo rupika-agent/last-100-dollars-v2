@@ -7,7 +7,9 @@ Standard library only; no network access.
 """
 
 import os
-import stat
+
+OUTPUT_DIR = "/output"
+OUTPUT_FILE = "entry.txt"
 
 ENTRY = (
     "I'd buy a used ThinkPad battery, a month of instant noodles, "
@@ -16,14 +18,29 @@ ENTRY = (
 )
 
 
-def main() -> None:
-    out_dir = "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    os.chmod(out_dir, 0o755)
-    path = os.path.join(out_dir, "entry.txt")
+def entry_path() -> str:
+    """Return the absolute path of the output file."""
+    return os.path.join(OUTPUT_DIR, OUTPUT_FILE)
+
+
+MAX_ENTRY_CHARS = 280
+
+
+def write_entry(path: str) -> None:
+    """Write ENTRY followed by a newline, with readable permissions."""
+    if len(ENTRY) > MAX_ENTRY_CHARS:
+        raise ValueError(
+            f"entry is {len(ENTRY)} chars, over the {MAX_ENTRY_CHARS} limit"
+        )
     with open(path, "w", encoding="utf-8") as f:
         f.write(ENTRY + "\n")
     os.chmod(path, 0o644)
+
+
+def main() -> None:
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    os.chmod(OUTPUT_DIR, 0o755)
+    write_entry(entry_path())
     print(ENTRY)
 
 
