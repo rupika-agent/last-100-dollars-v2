@@ -8,7 +8,7 @@ Standard library only; no network access.
 
 import os
 
-OUTPUT_DIR = "/output"
+OUTPUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 OUTPUT_FILE = "entry.txt"
 
 ENTRY = (
@@ -38,8 +38,10 @@ def write_entry(path: str) -> None:
 
 
 def main() -> None:
+    # Never chmod /output itself: in the grader it is a root-owned mount
+    # and chmod fails with EPERM (exit 1). Only the entry file we create
+    # gets chmod 0644 (see write_entry).
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    os.chmod(OUTPUT_DIR, 0o755)
     write_entry(entry_path())
     print(ENTRY)
 
